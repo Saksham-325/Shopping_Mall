@@ -24,3 +24,34 @@
   z-index: 10;
   white-space: nowrap;
 }
+
+
+
+
+#cart-panel {
+  position: fixed;
+  top: 110px; right: 16px;
+  width: 230px;
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  z-index: 10;
+  font-family: Arial, sans-serif;
+}
+#cart-panel h3 { margin: 0 0 10px; color: #0f1e3d; font-size: 17px; }
+.cart-empty { color: #6b7893; font-size: 13px; line-height: 1.5; }
+.cart-item { display: flex; justify-content: space-between;
+  font-size: 14px; padding: 6px 0; border-bottom: 1px solid #e3e9f4; }
+#cart-total { margin-top: 12px; font-weight: bold; color: #1769f5; font-size: 16px; }
+
+#toast {
+  position: fixed;
+  bottom: 70px; left: 50%;
+  transform: translateX(-50%);
+  background: #27ae60; color: white;
+  padding: 10px 22px; border-radius: 20px;
+  font-family: Arial, sans-serif; font-size: 14px;
+  opacity: 0; transition: opacity 0.3s;
+  z-index: 11; pointer-events: none;
+}
