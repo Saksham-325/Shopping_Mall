@@ -244,3 +244,43 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
+
+
+
+
+
+
+// ===== Checkout + bill =====
+function checkout() {
+  if (cart.length === 0) {
+    showToast('🛒 Cart is empty — click products first!');
+    return;
+  }
+
+  const grouped = {};
+  cart.forEach(item => {
+    if (!grouped[item.name]) grouped[item.name] = { price: item.price, qty: 0 };
+    grouped[item.name].qty++;
+  });
+
+  const orderId = 'ORD' + Date.now().toString().slice(-6);
+  document.getElementById('bill-order').textContent =
+    'Order ID: ' + orderId + ' · ' + new Date().toLocaleString();
+
+  document.getElementById('bill-items').innerHTML =
+    Object.entries(grouped).map(([name, info]) =>
+      '<div class="bill-row"><span>' + name + ' × ' + info.qty +
+      '</span><b>Rs. ' + (info.price * info.qty) + '</b></div>'
+    ).join('');
+
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  document.getElementById('bill-total').textContent = 'Grand Total: Rs. ' + total;
+
+  document.getElementById('bill-overlay').style.display = 'flex';
+}
+
+function closeBill() {
+  document.getElementById('bill-overlay').style.display = 'none';
+  cart.length = 0;
+  renderCart();
+}

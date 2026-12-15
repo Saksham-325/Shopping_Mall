@@ -55,3 +55,54 @@
   opacity: 0; transition: opacity 0.3s;
   z-index: 11; pointer-events: none;
 }
+
+
+
+
+/* ===== Bill popup (checkout.html) ===== */
+#bill-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 30, 61, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+#bill-box {
+  background: white;
+  width: 340px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 26px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+#bill-box h2 { color: #0f1e3d; margin-bottom: 6px; }
+#bill-order { color: #6b7893; font-size: 13px; margin-bottom: 16px; }
+.bill-row { display: flex; justify-content: space-between;
+  font-size: 14px; padding: 7px 0; border-bottom: 1px dashed #d5deee; }
+#bill-total { margin-top: 16px; font-size: 19px; font-weight: bold; color: #1769f5; }
+.bill-thanks { margin: 16px 0; color: #27ae60; line-height: 1.6; }
+#bill-box button {
+  background: #1769f5; color: white; border: none;
+  padding: 12px 26px; border-radius: 8px;
+  font-size: 15px; cursor: pointer;
+}
+#bill-box button:hover { background: #0f55cc; }
+
+#checkout-btn {
+  width: 100%;
+  margin-top: 12px;
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#checkout-btn:hover { background: #1e8449; }
