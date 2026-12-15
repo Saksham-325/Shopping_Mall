@@ -1,0 +1,26 @@
+.mall-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: #0f1e3d;
+  color: white;
+  text-align: center;
+  padding: 14px 20px;
+  z-index: 10;
+}
+.mall-logo { font-size: 28px; font-weight: bold; }
+.mall-logo span { color: #1769f5; }
+.mall-tagline { font-size: 13px; color: #c9d6ee; margin-top: 4px; }
+
+.help-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 30, 61, 0.85);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 10;
+  white-space: nowrap;
+}
