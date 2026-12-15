@@ -40,7 +40,7 @@ const wall = new THREE.Mesh(
 wall.position.set(0, 3, -8);
 scene.add(wall);
 
-// ===== 6.5 Shelves with products =====
+// ===== 6.5 Professional supermarket shelves =====
 const productColors = [0xe74c3c, 0xf39c12, 0x27ae60, 0x2980b9, 0x8e44ad, 0xe91e63];
 
 const productData = [
@@ -53,44 +53,89 @@ const productData = [
 ];
 const clickableProducts = [];
 
-function makeShelf(x, z) {
-  for (let side = -1; side <= 1; side += 2) {
-    const post = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 2, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x0f1e3d })
-    );
-    post.position.set(x + side * 1.5, 1, z);
-    scene.add(post);
+function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false) {
+  const shelf = new THREE.Group();
+  const navyMat = new THREE.MeshStandardMaterial({ color: 0x0f1e3d });
+  const boardMat = new THREE.MeshStandardMaterial({ color: 0xe8edf5 });
+  const stripMat = new THREE.MeshStandardMaterial({ color: 0x1769f5 });
+
+  // Back panel (only for wall shelves)
+  if (!doubleSided) {
+    const back = new THREE.Mesh(new THREE.BoxGeometry(width, 2.2, 0.08), navyMat);
+    back.position.set(0, 1.1, -0.4);
+    shelf.add(back);
   }
+
+  // Side posts
+  for (let side = -1; side <= 1; side += 2) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.9), navyMat);
+    post.position.set(side * width / 2, 1.1, 0);
+    shelf.add(post);
+  }
+
+  // Top sign board
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(width, 0.35, 0.1), stripMat);
+  sign.position.set(0, 2.35, 0);
+  shelf.add(sign);
+
+  // Base plinth
+  const base = new THREE.Mesh(new THREE.BoxGeometry(width, 0.25, 0.9), navyMat);
+  base.position.set(0, 0.12, 0);
+  shelf.add(base);
+
+  // 3 levels of boards + products
+  const sides = doubleSided ? [-0.22, 0.22] : [0.05];
+  const productCount = Math.floor(width / 0.5);
 
   for (let level = 0; level < 3; level++) {
-    const boardY = 0.5 + level * 0.6;
+    const boardY = 0.55 + level * 0.6;
 
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(3, 0.08, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x1769f5 })
-    );
-    board.position.set(x, boardY, z);
-    scene.add(board);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(width, 0.06, 0.9), boardMat);
+    board.position.set(0, boardY, 0);
+    shelf.add(board);
 
-    for (let i = 0; i < 6; i++) {
-      const product = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.35, 0.35),
-        new THREE.MeshStandardMaterial({ color: productColors[i] })
-      );
-      product.position.set(x - 1.25 + i * 0.5, boardY + 0.22, z);
-      scene.add(product);
-      product.userData = productData[i];
-      clickableProducts.push(product);
+    // Price strip on board front edge
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(width, 0.07, 0.03), stripMat);
+    strip.position.set(0, boardY, 0.46);
+    shelf.add(strip);
+
+    for (const sideZ of sides) {
+      for (let i = 0; i < productCount; i++) {
+        const product = new THREE.Mesh(
+          new THREE.BoxGeometry(0.34, 0.4, 0.3),
+          new THREE.MeshStandardMaterial({ color: productColors[(i + level) % 6] })
+        );
+        product.position.set(-width / 2 + 0.3 + i * 0.5, boardY + 0.23, sideZ);
+        product.userData = productData[(i + level) % 6];
+        clickableProducts.push(product);
+        shelf.add(product);
+      }
     }
   }
+
+  shelf.position.set(x, 0, z);
+  shelf.rotation.y = rotationY;
+  scene.add(shelf);
 }
 
-makeShelf(-4, -2);
-makeShelf(-4, 2);
-makeShelf(4, -2);
-makeShelf(4, 2);
-makeShelf(0, -5);
+// ===== LAYOUT: wide aisles, clear entrance =====
+// FRONT wall (3 large)
+makeShelf(-6.5, -7.4, 0, 6);
+makeShelf(0, -7.4, 0, 6);
+makeShelf(6.5, -7.4, 0, 6);
+
+// LEFT wall (2 large, rotated)
+makeShelf(-10, -3, Math.PI / 2, 6);
+makeShelf(-10, 3.5, Math.PI / 2, 6);
+
+// RIGHT wall (2 large, rotated)
+makeShelf(10, -3, -Math.PI / 2, 6);
+makeShelf(10, 3.5, -Math.PI / 2, 6);
+
+// MIDDLE: front-to-back gondola columns, aisles running deep
+makeShelf(-5, -1, Math.PI / 2, 7, true);
+makeShelf(0, -1, Math.PI / 2, 7, true);
+makeShelf(5, -1, Math.PI / 2, 7, true);
 
 // ===== 6.6 Mouse drag look-around =====
 let yaw = 0;
