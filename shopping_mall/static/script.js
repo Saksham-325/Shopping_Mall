@@ -646,6 +646,29 @@ try {
 } catch (_) {
   cart = [];
 }
+const mobileCartToggle = document.getElementById('mobile-cart-toggle');
+const cartPanel = document.getElementById('cart-panel');
+
+function setMobileCartOpen(isOpen) {
+  if (!mobileCartToggle || !cartPanel) return;
+  cartPanel.classList.toggle('is-open', isOpen);
+  mobileCartToggle.setAttribute('aria-expanded', String(isOpen));
+}
+
+mobileCartToggle?.addEventListener('click', () => {
+  setMobileCartOpen(!cartPanel.classList.contains('is-open'));
+});
+
+document.addEventListener('pointerdown', event => {
+  if (!cartPanel?.classList.contains('is-open')) return;
+  if (cartPanel.contains(event.target) || mobileCartToggle?.contains(event.target)) return;
+  setMobileCartOpen(false);
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') setMobileCartOpen(false);
+});
+
 const raycaster = new THREE.Raycaster();
 let downX = 0, downY = 0;
 
@@ -724,6 +747,8 @@ function renderCart() {
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   document.getElementById('cart-count').textContent = count;
+  const mobileCount = document.getElementById('mobile-cart-count');
+  if (mobileCount) mobileCount.textContent = count;
   document.getElementById('cart-total').textContent = 'Total: Rs. ' + total;
 }
 
@@ -789,6 +814,7 @@ function closeBill() {
   cart = [];
   saveCart();
   renderCart();
+  setMobileCartOpen(false);
 }
 
 const shelfPositions = {
