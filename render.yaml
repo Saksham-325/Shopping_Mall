@@ -1,0 +1,27 @@
+databases:
+  - name: saksham-mall-db
+    plan: free
+    databaseName: saksham_mall
+    user: saksham_mall
+
+services:
+  - type: web
+    name: saksham-3d-mall
+    runtime: python
+    plan: free
+    rootDir: shopping_mall
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate --noinput && python seed_products.py && gunicorn shopping_mall.wsgi:application
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: .onrender.com,localhost,127.0.0.1
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: saksham-mall-db
+          property: connectionString
