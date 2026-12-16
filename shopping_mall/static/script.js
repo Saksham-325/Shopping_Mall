@@ -26,9 +26,39 @@ sunLight.position.set(5, 10, 5);
 scene.add(sunLight);
 
 // ===== 5. Floor =====
+function makeFloorTileTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const context = canvas.getContext('2d');
+  const tileSize = 64;
+
+  context.fillStyle = '#aebbd0';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  for (let row = 0; row < 8; row++) {
+    for (let column = 0; column < 8; column++) {
+      context.fillStyle = (row + column) % 2 === 0 ? '#e5ebf4' : '#dce5f0';
+      context.fillRect(
+        column * tileSize + 2,
+        row * tileSize + 2,
+        tileSize - 4,
+        tileSize - 4
+      );
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(5, 5);
+  texture.encoding = THREE.sRGBEncoding;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(30, 30),
-  new THREE.MeshStandardMaterial({ color: 0xc9d6ee })
+  new THREE.MeshStandardMaterial({ map: makeFloorTileTexture(), roughness: 0.82 })
 );
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
