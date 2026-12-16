@@ -1,7 +1,8 @@
-<div id="cart-panel">
-  <h3>🛒 Your Cart</h3>
+<aside id="cart-panel" aria-label="Shopping cart">
+  <h3>🛒 Your Cart <span id="cart-count">0</span></h3>
   <div id="cart-items"><p class="cart-empty">Cart is empty.<br>Click a product on the shelf!</p></div>
   <div id="cart-total">Total: Rs. 0</div>
-  <button id="checkout-btn" onclick="checkout()">🧾 Checkout</button>
-</div>
-<div id="toast"></div>
+  <button id="checkout-btn" onclick="checkout()">🧾 Place order</button>
+  <p class="secure-note">Sign in is required to save your order.</p>
+</aside>
+<div id="toast" role="status" aria-live="polite"></div>

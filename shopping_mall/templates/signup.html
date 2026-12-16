@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create account | Saksham 3D Mall</title><link rel="stylesheet" href="{% static 'style.css' %}"></head>
+<body class="account-page"><header class="account-header"><a class="mall-logo" href="/">🏬 Saksham <span>3D Mall</span></a></header><main class="account-card"><h1>Create your account</h1><p>Your account keeps your orders together.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary-button" type="submit">Create account</button></form><p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p><a href="/">← Back to the mall</a></main></body></html>

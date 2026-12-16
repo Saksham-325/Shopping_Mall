@@ -4,14 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#0f1e3d">
+    <meta name="description" content="Explore Saksham 3D Mall, a walkable virtual supermarket. Browse the aisles and place an order online.">
+    <title>Saksham 3D Mall | Virtual Supermarket</title>
     <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
-<body>
+<body data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">
     {% include 'navbar.html' %}
+    <main class="mall-tools" aria-label="Mall navigation">
+      <label class="search-label" for="product-search">Find a product</label>
+      <input id="product-search" type="search" placeholder="Search products…" autocomplete="off">
+      <div id="search-results" role="listbox" aria-label="Product search results"></div>
+      <div id="category-jumps" aria-label="Jump to category"></div>
+    </main>
     {% include 'cart.html' %}
+    <div class="touch-controls" aria-label="Walk controls">
+      <button data-walk="forward" aria-label="Walk forward">▲</button>
+      <div><button data-walk="left" aria-label="Walk left">◀</button><button data-walk="back" aria-label="Walk backward">▼</button><button data-walk="right" aria-label="Walk right">▶</button></div>
+    </div>
+    <form id="csrf-form" hidden>{% csrf_token %}</form>
     {% include 'checkout.html' %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="{% static 'script.js' %}"></script>
+    <script src="{% static 'script.js' %}" defer></script>
 </body>
 </html>

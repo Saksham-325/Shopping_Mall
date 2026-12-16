@@ -1,11 +1,16 @@
 <header class="mall-header">
-  <div class="mall-logo">🏬 Saksham <span>3D Mall</span></div>
+  <a class="mall-logo" href="/" aria-label="Saksham 3D Mall home">🏬 Saksham <span>3D Mall</span></a>
   <div class="mall-tagline">Walk inside. Pick products. Checkout.</div>
+  <nav class="account-links" aria-label="Account">
+    {% if user.is_authenticated %}
+      <a href="{% url 'order_history' %}">My orders</a>
+      <span class="account-name">Hi, {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="signup-link" href="{% url 'signup' %}">Create account</a>
+    {% endif %}
+  </nav>
 </header>
 
-<div class="help-bar">
-  🖱️ Drag mouse to look around &nbsp;·&nbsp; ⌨️ W A S D / Arrow keys to walk
-</div>
-
-
-
+<div class="help-bar">🖱️ Drag to look &nbsp;·&nbsp; ⌨️ WASD / arrows to walk</div>

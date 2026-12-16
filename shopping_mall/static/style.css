@@ -106,3 +106,88 @@
   cursor: pointer;
 }
 #checkout-btn:hover { background: #1e8449; }
+
+/* Base canvas and shared interface */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; font-family: Arial, sans-serif; color: #0f1e3d; }
+body { overflow: hidden; }
+canvas { position: fixed; inset: 0; display: block; z-index: 0; touch-action: none; }
+.mall-header { min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 250px 10px 20px; }
+.mall-logo { color: white; font-size: 25px; font-weight: 700; text-decoration: none; }
+.mall-logo span { color: #7daaff; }
+.mall-tagline { color: #c9d6ee; }
+.account-links { position: absolute; right: 18px; top: 20px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.account-links a, .account-links button { color: white; text-decoration: none; font: inherit; }
+.account-links .signup-link { background: #1769f5; padding: 8px 12px; border-radius: 8px; }
+.account-links form { margin: 0; }
+.account-links button { background: transparent; border: 1px solid #7183a6; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.mall-tools, #cart-panel { z-index: 10; position: fixed; background: rgba(255,255,255,.97); border-radius: 12px; box-shadow: 0 8px 30px rgba(15,30,61,.2); font-family: Arial,sans-serif; }
+.mall-tools { top: 104px; left: 16px; width: min(310px, calc(100vw - 32px)); padding: 12px; }
+.search-label { display: block; font-size: 12px; font-weight: bold; color: #5a6881; margin: 0 0 5px; }
+#product-search { width: 100%; padding: 10px 12px; border: 1px solid #c9d6ee; border-radius: 8px; font-size: 14px; outline-color: #1769f5; }
+#search-results { position: absolute; top: 76px; left: 12px; right: 12px; z-index: 2; display: grid; max-height: 240px; overflow-y: auto; background: white; border-radius: 8px; box-shadow: 0 6px 20px rgba(15,30,61,.18); }
+#search-results:empty { display: none; }
+#search-results button { text-align: left; padding: 9px 10px; background: white; border: 0; border-bottom: 1px solid #e3e9f4; cursor: pointer; color: #0f1e3d; }
+#search-results button:hover { background: #eef4ff; }
+#category-jumps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; max-height: 94px; overflow: auto; }
+#category-jumps button { background: #eef4ff; border: 1px solid #d8e3f5; border-radius: 14px; padding: 5px 8px; font-size: 11px; color: #1769f5; cursor: pointer; }
+#category-jumps button:hover { background: #1769f5; color: white; }
+#cart-panel { top: 104px; right: 16px; width: 270px; max-height: calc(100vh - 150px); overflow-y: auto; padding: 14px; }
+#cart-panel h3 { display: flex; justify-content: space-between; align-items: center; }
+#cart-count { background: #1769f5; color: white; min-width: 22px; text-align: center; border-radius: 20px; padding: 3px 6px; font-size: 12px; }
+.cart-item { align-items: center; gap: 7px; font-size: 12px; }
+.quantity-controls { display: flex; flex-shrink: 0; align-items: center; gap: 5px; }
+.quantity-controls button { width: 24px; height: 24px; border: 1px solid #d8e3f5; background: #f5f8ff; color: #1769f5; border-radius: 6px; cursor: pointer; font-weight: bold; }
+.secure-note { color: #697792; font-size: 11px; margin-bottom: 0; }
+#checkout-btn:disabled { opacity: .6; cursor: wait; }
+.help-bar { z-index: 5; pointer-events: none; }
+.touch-controls { position: fixed; z-index: 10; bottom: 62px; left: 16px; display: none; gap: 5px; flex-direction: column; align-items: center; }
+.touch-controls div { display: flex; gap: 5px; }
+.touch-controls button { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.7); color: white; background: rgba(15,30,61,.75); border-radius: 12px; font-size: 17px; touch-action: none; }
+
+/* Account pages */
+body.account-page { min-height: 100vh; overflow: auto; background: linear-gradient(140deg,#0f1e3d 0%,#1769f5 100%); padding: 90px 16px 30px; }
+.account-header { position: absolute; top: 22px; left: 24px; }
+.account-card { width: min(460px,100%); margin: 0 auto; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.account-card h1 { margin: 0 0 8px; color: #0f1e3d; }
+.account-card > p { color: #64728a; line-height: 1.5; }
+.account-card a { color: #1769f5; }
+.account-card form p { margin: 16px 0; }
+.account-card label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+.account-card input { display: block; width: 100%; padding: 11px; border: 1px solid #cbd5e4; border-radius: 8px; margin-top: 5px; }
+.account-card .helptext { display: block; color: #738097; font-size: 12px; margin-top: 5px; }
+.account-card ul.errorlist { color: #b42318; font-size: 13px; }
+.primary-button { width: 100%; background: #1769f5; color: white; border: 0; border-radius: 8px; padding: 12px; font-weight: bold; cursor: pointer; }
+.orders-card { width: min(680px,100%); }
+.order-card { border: 1px solid #dce4f1; padding: 15px; border-radius: 12px; margin: 16px 0; }
+.order-heading { display: flex; justify-content: space-between; gap: 10px; color: #52617b; }
+.order-card ul { padding-left: 20px; line-height: 1.9; }
+.order-card li b { float: right; }
+.order-total { font-weight: bold; color: #1769f5 !important; text-align: right; }
+
+@media (pointer: coarse), (max-width: 700px) {
+  .touch-controls { display: flex; }
+  .mall-header { min-height: 75px; padding: 8px 130px 8px 8px; }
+  .mall-logo { font-size: 18px; }
+  .mall-tagline { font-size: 10px; }
+  .account-links { top: 12px; right: 8px; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 140px; font-size: 11px; }
+  .account-name { display: none; }
+  .account-links .signup-link { padding: 6px 8px; }
+  .mall-tools { top: 86px; left: 8px; width: min(270px, calc(100vw - 16px)); padding: 9px; }
+  #category-jumps { max-height: 64px; }
+  #category-jumps button { font-size: 10px; padding: 4px 7px; }
+  #cart-panel { top: auto; bottom: 58px; right: 8px; width: min(230px, 58vw); max-height: 38vh; padding: 10px; }
+  #cart-panel h3 { font-size: 14px; }
+  #cart-items { max-height: 18vh; overflow-y: auto; }
+  .help-bar { display: none; }
+  #toast { bottom: 12px; max-width: 80vw; text-align: center; }
+}
+@media (max-width: 430px) {
+  .account-links a:first-child { display: none; }
+  .mall-tools { width: min(230px, calc(100vw - 16px)); }
+  #cart-panel { width: min(205px, 55vw); }
+  .cart-item { display: block; }
+  .quantity-controls { margin-top: 5px; }
+  .touch-controls { left: 8px; bottom: 62px; }
+  .touch-controls button { width: 38px; height: 38px; }
+}
