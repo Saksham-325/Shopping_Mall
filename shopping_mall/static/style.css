@@ -154,8 +154,7 @@ canvas { position: fixed; inset: 0; display: block; z-index: 0; touch-action: no
 .touch-controls div { display: flex; gap: 5px; }
 .touch-controls button { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.7); color: white; background: rgba(15,30,61,.75); border-radius: 12px; font-size: 17px; touch-action: none; }
 .touch-hint { display: none; }
-#ambience-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 11; padding: 9px 13px; border: 1px solid rgba(255,255,255,.75); border-radius: 20px; color: white; background: rgba(15,30,61,.88); font-size: 12px; cursor: pointer; }
-#ambience-toggle:focus-visible, .touch-controls button:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; }
+.touch-controls button:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; }
 
 /* Account pages */
 body.account-page { min-height: 100vh; overflow: auto; background: linear-gradient(140deg,#0f1e3d 0%,#1769f5 100%); padding: 90px 16px 30px; }
@@ -193,7 +192,6 @@ body.account-page { min-height: 100vh; overflow: auto; background: linear-gradie
   #cart-items { max-height: 18vh; overflow-y: auto; }
   .help-bar { display: none; }
   .touch-hint { position: fixed; display: block; z-index: 10; left: 8px; bottom: 158px; max-width: 175px; margin: 0; padding: 6px 9px; border-radius: 12px; color: white; background: rgba(15,30,61,.78); font-size: 10px; pointer-events: none; }
-  #ambience-toggle { top: 82px; right: 8px; bottom: auto; padding: 8px 10px; }
   #toast { bottom: 12px; max-width: 80vw; text-align: center; }
 }
 @media (max-width: 430px) {
