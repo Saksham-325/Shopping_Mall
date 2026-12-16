@@ -245,6 +245,73 @@ function makeSignTexture(text) {
   return new THREE.CanvasTexture(canvas);
 }
 
+function makeEntrance() {
+  const entrance = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7edf6, roughness: 0.9 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f1e3d, roughness: 0.55 });
+  const trackMat = new THREE.MeshStandardMaterial({ color: 0x1769f5, metalness: 0.35, roughness: 0.4 });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x8ecdf2,
+    metalness: 0.15,
+    roughness: 0.12,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const handleMat = new THREE.MeshStandardMaterial({ color: 0xdce5f0, metalness: 0.75, roughness: 0.25 });
+
+  const sideWallGeometry = new THREE.BoxGeometry(12.9, 6, 0.35);
+  [-8.55, 8.55].forEach(x => {
+    const sideWall = new THREE.Mesh(sideWallGeometry, wallMat);
+    sideWall.position.set(x, 3, 15);
+    entrance.add(sideWall);
+  });
+
+  const headerWall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.05, 0.35), wallMat);
+  headerWall.position.set(0, 4.975, 15);
+  entrance.add(headerWall);
+
+  const postGeometry = new THREE.BoxGeometry(0.18, 3.15, 0.38);
+  [-2.1, 2.1].forEach(x => {
+    const post = new THREE.Mesh(postGeometry, frameMat);
+    post.position.set(x, 1.575, 14.78);
+    entrance.add(post);
+  });
+
+  const topFrame = new THREE.Mesh(new THREE.BoxGeometry(4.38, 0.28, 0.38), frameMat);
+  topFrame.position.set(0, 3.18, 14.78);
+  entrance.add(topFrame);
+
+  const signTexture = makeSignTexture('MAIN ENTRANCE');
+  const signMat = new THREE.MeshStandardMaterial({ map: signTexture });
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(3.7, 0.44, 0.08),
+    [frameMat, frameMat, frameMat, frameMat, frameMat, signMat]
+  );
+  sign.position.set(0, 3.65, 14.72);
+  entrance.add(sign);
+
+  const doorGeometry = new THREE.BoxGeometry(1.98, 2.75, 0.045);
+  [-1.02, 1.02].forEach(x => {
+    const door = new THREE.Mesh(doorGeometry, glassMat);
+    door.position.set(x, 1.4, 14.78);
+    entrance.add(door);
+  });
+
+  const bottomTrack = new THREE.Mesh(new THREE.BoxGeometry(4.05, 0.06, 0.2), trackMat);
+  bottomTrack.position.set(0, 0.04, 14.78);
+  entrance.add(bottomTrack);
+
+  [-0.1, 0.1].forEach(x => {
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.5, 0.045), handleMat);
+    handle.position.set(x, 1.4, 14.71);
+    entrance.add(handle);
+  });
+
+  scene.add(entrance);
+}
+
 function makeCheckoutCounter() {
   const checkout = new THREE.Group();
   const navy = new THREE.MeshStandardMaterial({ color: 0x0f1e3d });
@@ -405,6 +472,7 @@ function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category
 }
 
 makeCheckoutCounter();
+makeEntrance();
 
 // ===== LAYOUT: load products from Django, then build category shelves =====
 fetch('/api/products/')
