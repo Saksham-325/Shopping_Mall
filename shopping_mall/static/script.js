@@ -41,6 +41,32 @@ const wall = new THREE.Mesh(
 wall.position.set(0, 3, -8);
 scene.add(wall);
 
+// ===== 6.1 Ceiling and recessed light panels =====
+function makeCeiling() {
+  const ceiling = new THREE.Group();
+  const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fc, roughness: 0.9 });
+  const panelMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xfff1c2,
+    emissiveIntensity: 0.8,
+  });
+
+  const ceilingShell = new THREE.Mesh(new THREE.BoxGeometry(30, 0.3, 30), ceilingMat);
+  ceilingShell.position.set(0, 6.1, 0);
+  ceiling.add(ceilingShell);
+
+  const panelGeometry = new THREE.BoxGeometry(2.4, 0.05, 0.65);
+  [-9, 0, 9].forEach(x => [-5, 2, 9].forEach(z => {
+    const panel = new THREE.Mesh(panelGeometry, panelMat);
+    panel.position.set(x, 5.93, z);
+    ceiling.add(panel);
+  }));
+
+  scene.add(ceiling);
+}
+
+makeCeiling();
+
 // ===== 6.5 Professional supermarket shelves =====
 let productData = [];
 const textureLoader = new THREE.TextureLoader();
