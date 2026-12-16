@@ -33,6 +33,8 @@
       <button data-walk="forward" aria-label="Walk forward">▲</button>
       <div><button data-walk="left" aria-label="Walk left">◀</button><button data-walk="back" aria-label="Walk backward">▼</button><button data-walk="right" aria-label="Walk right">▶</button></div>
     </div>
+    <p class="touch-hint">Swipe the scene to look · use arrows to walk</p>
+    <button id="ambience-toggle" type="button" aria-pressed="false" aria-label="Turn optional mall sounds on">🔇 Sound off</button>
     <form id="csrf-form" hidden>{% csrf_token %}</form>
     {% include 'checkout.html' %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

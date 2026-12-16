@@ -245,6 +245,36 @@ function makeSignTexture(text) {
   return new THREE.CanvasTexture(canvas);
 }
 
+function makePriceStripTexture(items, firstSlot, productCount) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  const cellWidth = canvas.width / productCount;
+
+  context.fillStyle = '#f4f8ff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.font = 'bold 16px Arial';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+
+  for (let index = 0; index < productCount; index++) {
+    const item = items[(firstSlot + index) % items.length];
+    const left = index * cellWidth;
+    context.fillStyle = index % 2 === 0 ? '#f4f8ff' : '#e7effb';
+    context.fillRect(left, 0, cellWidth, canvas.height);
+    context.fillStyle = '#0f1e3d';
+    context.fillText('Rs. ' + item.price, left + cellWidth / 2, canvas.height / 2, cellWidth - 4);
+    context.fillStyle = '#b6c7df';
+    context.fillRect(left, 0, 2, canvas.height);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.encoding = THREE.sRGBEncoding;
+  texture.anisotropy = 2;
+  return texture;
+}
+
 function makeEntrance() {
   const entrance = new THREE.Group();
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7edf6, roughness: 0.9 });
@@ -433,8 +463,15 @@ function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category
     shelf.add(board);
 
     // Price strip on board front edge
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(width, 0.07, 0.03), stripMat);
-    strip.position.set(0, boardY, 0.46);
+    const priceStripMaterial = new THREE.MeshStandardMaterial({
+      map: makePriceStripTexture(items, (level * sides.length + sides.length - 1) * productCount, productCount),
+      roughness: 0.85,
+    });
+    const strip = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.12, 0.03),
+      [stripMat, stripMat, stripMat, stripMat, priceStripMaterial, priceStripMaterial]
+    );
+    strip.position.set(0, boardY + 0.03, 0.46);
     shelf.add(strip);
 
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
@@ -611,6 +648,79 @@ try {
 }
 const raycaster = new THREE.Raycaster();
 let downX = 0, downY = 0;
+let mallAudioContext = null;
+let mallAmbienceEnabled = false;
+
+async function toggleMallAmbience() {
+  const button = document.getElementById('ambience-toggle');
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    showToast('Sound is not supported by this browser.');
+    return;
+  }
+
+  try {
+    if (!mallAudioContext) {
+      mallAudioContext = new AudioContextClass();
+      const duration = 2;
+      const buffer = mallAudioContext.createBuffer(1, mallAudioContext.sampleRate * duration, mallAudioContext.sampleRate);
+      const samples = buffer.getChannelData(0);
+      let previousSample = 0;
+      for (let index = 0; index < samples.length; index++) {
+        previousSample = (previousSample + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        samples[index] = previousSample * 3.5;
+      }
+
+      const source = mallAudioContext.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const filter = mallAudioContext.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+      const volume = mallAudioContext.createGain();
+      volume.gain.value = 0.035;
+      source.connect(filter).connect(volume).connect(mallAudioContext.destination);
+      source.start();
+    }
+
+    mallAmbienceEnabled = !mallAmbienceEnabled;
+    if (mallAmbienceEnabled) await mallAudioContext.resume();
+    else await mallAudioContext.suspend();
+
+    button.setAttribute('aria-pressed', String(mallAmbienceEnabled));
+    button.setAttribute('aria-label', mallAmbienceEnabled ? 'Turn mall sounds off' : 'Turn mall sounds on');
+    button.textContent = mallAmbienceEnabled ? '🔊 Sound on' : '🔇 Sound off';
+  } catch (error) {
+    mallAmbienceEnabled = false;
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Turn mall sounds on');
+    button.textContent = '🔇 Sound off';
+    showToast('Mall sound could not start in this browser.');
+  }
+}
+
+function playProductChime() {
+  if (!mallAudioContext || !mallAmbienceEnabled || mallAudioContext.state !== 'running') return;
+  const oscillator = mallAudioContext.createOscillator();
+  const envelope = mallAudioContext.createGain();
+  const now = mallAudioContext.currentTime;
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(660, now);
+  oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+  envelope.gain.setValueAtTime(0.0001, now);
+  envelope.gain.exponentialRampToValueAtTime(0.025, now + 0.02);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+  oscillator.connect(envelope).connect(mallAudioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.19);
+}
+
+document.getElementById('ambience-toggle')?.addEventListener('click', toggleMallAmbience);
+document.addEventListener('visibilitychange', () => {
+  if (!mallAudioContext) return;
+  if (document.hidden) mallAudioContext.suspend();
+  else if (mallAmbienceEnabled) mallAudioContext.resume();
+});
 
 document.addEventListener('pointerdown', (e) => {
   if (e.target === renderer.domElement) { downX = e.clientX; downY = e.clientY; }
@@ -637,6 +747,7 @@ function addToCart(item) {
   else cart.push({ id: item.id, name: item.name, price: Number(item.price), category: item.category, quantity: 1 });
   saveCart();
   renderCart();
+  playProductChime();
   showToast('✅ ' + item.name + ' added to cart');
 }
 
