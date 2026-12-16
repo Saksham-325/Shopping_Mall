@@ -67,6 +67,32 @@ function makeCeiling() {
 
 makeCeiling();
 
+// ===== 6.2 Side walls and interior trim =====
+function makeSideWalls() {
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7edf6, roughness: 0.9 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x0f1e3d, roughness: 0.8 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x1769f5, roughness: 0.7 });
+  const wallGeometry = new THREE.BoxGeometry(0.35, 6, 23);
+  const trimGeometry = new THREE.BoxGeometry(0.08, 0.28, 23);
+  const accentGeometry = new THREE.BoxGeometry(0.04, 0.12, 23);
+
+  [-1, 1].forEach(side => {
+    const wallPanel = new THREE.Mesh(wallGeometry, wallMat);
+    wallPanel.position.set(side * 15, 3, 3.5);
+    scene.add(wallPanel);
+
+    const trim = new THREE.Mesh(trimGeometry, trimMat);
+    trim.position.set(side * 14.805, 0.16, 3.5);
+    scene.add(trim);
+
+    const accent = new THREE.Mesh(accentGeometry, accentMat);
+    accent.position.set(side * 14.805, 3.25, 3.5);
+    scene.add(accent);
+  });
+}
+
+makeSideWalls();
+
 // ===== 6.5 Professional supermarket shelves =====
 let productData = [];
 const textureLoader = new THREE.TextureLoader();
