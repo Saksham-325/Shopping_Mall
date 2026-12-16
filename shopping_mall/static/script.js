@@ -48,6 +48,12 @@ const clickableProducts = [];
 const materialCache = {};
 const frontMaterialsByCategory = {};
 const productGeometryCache = {};
+const productPackageStyles = [
+  { shape: 'tall-rectangle', width: 0.3, height: 0.42, depth: 0.25 },
+  { shape: 'square-front', width: 0.35, height: 0.35, depth: 0.27 },
+  { shape: 'wide-quadrilateral', width: 0.39, height: 0.32, depth: 0.28 },
+  { shape: 'slim-rectangle', width: 0.25, height: 0.42, depth: 0.28 },
+];
 
 const atlasTextures = {};
 const atlasTexturePromises = {};
@@ -98,8 +104,8 @@ function loadAtlasTexture(category) {
   return atlasTexturePromises[category];
 }
 
-function getProductMaterials(item) {
-  const cacheKey = item.category + '|' + item.color;
+function getProductMaterials(item, packageStyle) {
+  const cacheKey = item.category + '|' + item.color + '|' + packageStyle.shape;
   if (materialCache[cacheKey]) return materialCache[cacheKey];
   const sideMat = new THREE.MeshStandardMaterial({ color: item.color });
   const atlas = atlasTextures[item.category];
@@ -130,6 +136,16 @@ function applyProductAtlasUV(geometry, item) {
     }
   }
   uv.needsUpdate = true;
+}
+
+function makeProductGeometry(item, packageStyle) {
+  const geometry = new THREE.BoxGeometry(
+    packageStyle.width,
+    packageStyle.height,
+    packageStyle.depth
+  );
+  applyProductAtlasUV(geometry, item);
+  return geometry;
 }
 
 function makeSignTexture(text) {
@@ -277,18 +293,23 @@ function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category
       for (let i = 0; i < productCount; i++) {
         const itemSlot = (level * sides.length + sideIndex) * productCount + i;
         const item = items[itemSlot % items.length];
-        const geometryKey = String(Number.isInteger(item.atlasIndex) ? item.atlasIndex : 0);
+        const atlasIndex = Number.isInteger(item.atlasIndex) ? item.atlasIndex : 0;
+        const packageStyle = productPackageStyles[atlasIndex % productPackageStyles.length];
+        const geometryKey = packageStyle.shape + '|' + atlasIndex;
         let geometry = productGeometryCache[geometryKey];
         if (!geometry) {
-          geometry = new THREE.BoxGeometry(0.34, 0.4, 0.3);
-          applyProductAtlasUV(geometry, item);
+          geometry = makeProductGeometry(item, packageStyle);
           productGeometryCache[geometryKey] = geometry;
         }
         const product = new THREE.Mesh(
           geometry,
-          getProductMaterials(item)
+          getProductMaterials(item, packageStyle)
         );
-        product.position.set(-width / 2 + 0.3 + i * 0.5, boardY + 0.23, sideZ);
+        product.position.set(
+          -width / 2 + 0.3 + i * 0.5,
+          boardY + packageStyle.height / 2 + 0.03,
+          sideZ
+        );
         product.userData = item;
         clickableProducts.push(product);
         shelf.add(product);
