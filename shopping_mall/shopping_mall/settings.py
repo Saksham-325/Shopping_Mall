@@ -139,12 +139,18 @@ STORAGES = {
         ),
     },
 }
-if os.environ.get('DATABASE_URL'):
+DATABASE_URL = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('STORAGE_DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('DATABASE_URL_UNPOOLED')
+)
+if DATABASE_URL:
     import dj_database_url
     DATABASES['default'] = dj_database_url.parse(
-        os.environ['DATABASE_URL'], conn_max_age=600, ssl_require=not DEBUG
+        DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG
     )
-
+    
 LOGIN_URL = 'login'
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 if not DEBUG:
