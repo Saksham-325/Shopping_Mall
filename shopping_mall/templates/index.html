@@ -11,6 +11,17 @@
 </head>
 <body data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">
     {% include 'navbar.html' %}
+    <div id="mall-loader" role="status" aria-live="polite" aria-label="Loading the supermarket">
+      <div class="mall-loading-card">
+        <div class="loading-store-icon" aria-hidden="true">🏬</div>
+        <h1>Preparing the mall</h1>
+        <p id="mall-loading-message">Loading products and shelves…</p>
+        <div class="loading-track" role="progressbar" aria-label="Mall loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="mall-loading-progress"></div>
+        </div>
+        <p id="mall-loading-percent">0%</p>
+      </div>
+    </div>
     <main class="mall-tools" aria-label="Mall navigation">
       <label class="search-label" for="product-search">Find a product</label>
       <input id="product-search" type="search" placeholder="Search products…" autocomplete="off">

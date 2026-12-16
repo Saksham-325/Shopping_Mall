@@ -13,6 +13,7 @@ camera.position.set(0, 1.7, 8);
 
 // ===== 3. Renderer: the painter =====
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
@@ -45,9 +46,33 @@ let productData = [];
 const textureLoader = new THREE.TextureLoader();
 const clickableProducts = [];
 const materialCache = {};
+const frontMaterialsByCategory = {};
+const productGeometryCache = {};
 
 const atlasTextures = {};
 const atlasTexturePromises = {};
+let loadingCompleted = 0;
+let loadingTotal = 2;
+
+function updateMallLoader(message) {
+  const percentage = loadingTotal ? Math.round((loadingCompleted / loadingTotal) * 100) : 100;
+  const progress = document.getElementById('mall-loading-progress');
+  const track = document.querySelector('.loading-track');
+  const percent = document.getElementById('mall-loading-percent');
+  const status = document.getElementById('mall-loading-message');
+  if (!progress || !track || !percent || !status) return;
+  progress.style.width = percentage + '%';
+  track.setAttribute('aria-valuenow', String(percentage));
+  percent.textContent = percentage + '%';
+  status.textContent = message;
+}
+
+function hideMallLoader() {
+  const loader = document.getElementById('mall-loader');
+  if (!loader) return;
+  loader.classList.add('is-hidden');
+  setTimeout(() => loader.remove(), 350);
+}
 
 function loadAtlasTexture(category) {
   if (!atlasTexturePromises[category]) {
@@ -56,6 +81,12 @@ function loadAtlasTexture(category) {
       .loadAsync('/static/atlas/' + file + '.webp')
       .then(texture => {
         atlasTextures[category] = texture;
+        const frontMaterial = frontMaterialsByCategory[category];
+        if (frontMaterial) {
+          frontMaterial.map = texture;
+          frontMaterial.color.set(0xffffff);
+          frontMaterial.needsUpdate = true;
+        }
         return texture;
       })
       .catch(error => {
@@ -67,44 +98,38 @@ function loadAtlasTexture(category) {
   return atlasTexturePromises[category];
 }
 
-function makeFallbackProductTexture(item) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = item.color || '#1769f5';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 22px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(item.name, 128, 128, 220);
-  return new THREE.CanvasTexture(canvas);
-}
-
 function getProductMaterials(item) {
-  if (materialCache[item.name]) return materialCache[item.name];
+  const cacheKey = item.category + '|' + item.color;
+  if (materialCache[cacheKey]) return materialCache[cacheKey];
   const sideMat = new THREE.MeshStandardMaterial({ color: item.color });
   const atlas = atlasTextures[item.category];
-  let tex;
-
-  if (atlas && atlas.image) {
-    tex = atlas.clone();
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    const col = item.atlasIndex % 6;
-    const row = Math.floor(item.atlasIndex / 6);
-    tex.repeat.set(1 / 6, 1 / 6);
-    tex.offset.set(col / 6, 1 - (row + 1) / 6);
-    tex.needsUpdate = true;
-  } else {
-    tex = makeFallbackProductTexture(item);
-  }
-
-  const frontMat = new THREE.MeshStandardMaterial({ map: tex });
-  const materials = [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat];
-  materialCache[item.name] = materials;
+  const frontMat = frontMaterialsByCategory[item.category] || new THREE.MeshStandardMaterial({
+    color: atlas && atlas.image ? 0xffffff : item.color,
+    map: atlas && atlas.image ? atlas : null,
+  });
+  frontMaterialsByCategory[item.category] = frontMat;
+  const materials = [sideMat, sideMat, sideMat, sideMat, frontMat, frontMat];
+  materialCache[cacheKey] = materials;
   return materials;
+}
+
+function applyProductAtlasUV(geometry, item) {
+  const uv = geometry.attributes.uv;
+  const atlasIndex = Number.isInteger(item.atlasIndex) ? item.atlasIndex : 0;
+  const column = atlasIndex % 6;
+  const row = Math.floor(atlasIndex / 6);
+  const uStart = column / 6;
+  const vStart = 1 - (row + 1) / 6;
+
+  // BoxGeometry stores its +Z and -Z faces in UV entries 16 through 23.
+  for (const faceStart of [16, 20]) {
+    for (let index = faceStart; index < faceStart + 4; index++) {
+      const u = uv.getX(index);
+      const v = uv.getY(index);
+      uv.setXY(index, uStart + u / 6, vStart + v / 6);
+    }
+  }
+  uv.needsUpdate = true;
 }
 
 function makeSignTexture(text) {
@@ -120,6 +145,78 @@ function makeSignTexture(text) {
   ctx.textBaseline = 'middle';
   ctx.fillText(text.toUpperCase(), canvas.width / 2, canvas.height / 2);
   return new THREE.CanvasTexture(canvas);
+}
+
+function makeCheckoutCounter() {
+  const checkout = new THREE.Group();
+  const navy = new THREE.MeshStandardMaterial({ color: 0x0f1e3d });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x1769f5 });
+  const counterTop = new THREE.MeshStandardMaterial({ color: 0xe8edf5 });
+  const belt = new THREE.MeshStandardMaterial({ color: 0x303b4d });
+  const green = new THREE.MeshStandardMaterial({ color: 0x27ae60 });
+  const screen = new THREE.MeshStandardMaterial({ color: 0x152b4d, emissive: 0x1769f5, emissiveIntensity: 0.25 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 1.15), navy);
+  body.position.set(0, 0.5, 0);
+  checkout.add(body);
+
+  const top = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.12, 1.28), counterTop);
+  top.position.set(0, 1.03, 0);
+  checkout.add(top);
+
+  const beltTop = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.035, 0.82), belt);
+  beltTop.position.set(-0.75, 1.11, 0);
+  checkout.add(beltTop);
+
+  const scanner = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 0.32), green);
+  scanner.position.set(0.15, 1.16, -0.22);
+  checkout.add(scanner);
+
+  const registerBase = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.42), blue);
+  registerBase.position.set(1.05, 1.15, 0.05);
+  checkout.add(registerBase);
+
+  const register = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.12), navy);
+  register.position.set(1.05, 1.4, 0.18);
+  register.rotation.x = -0.12;
+  checkout.add(register);
+
+  const display = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.27, 0.025), screen);
+  display.position.set(1.05, 1.41, 0.095);
+  display.rotation.x = -0.12;
+  checkout.add(display);
+
+  const signTexture = makeSignTexture('CHECKOUT');
+  const signMaterial = new THREE.MeshStandardMaterial({ map: signTexture });
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(1.9, 0.34, 0.035),
+    [blue, blue, blue, blue, blue, signMaterial]
+  );
+  sign.position.set(0, 0.55, -0.59);
+  checkout.add(sign);
+
+  checkout.position.set(7.1, 0, 10.6);
+  scene.add(checkout);
+
+  const postMaterial = new THREE.MeshStandardMaterial({ color: 0xd6dfed, metalness: 0.55, roughness: 0.35 });
+  const queueRailMaterial = new THREE.MeshStandardMaterial({ color: 0x1769f5 });
+  const queue = new THREE.Group();
+  const queueX = [4.45, 5.55];
+  const queueZ = [11.8, 13.1, 14.4];
+
+  queueX.forEach(x => queueZ.forEach(z => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.9, 10), postMaterial);
+    post.position.set(x, 0.45, z);
+    queue.add(post);
+  }));
+
+  queueZ.slice(0, -1).forEach(z => queueX.forEach(x => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 1.3), queueRailMaterial);
+    rail.position.set(x, 0.68, z + 0.65);
+    queue.add(rail);
+  }));
+
+  scene.add(queue);
 }
 
 function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category = '') {
@@ -175,11 +272,20 @@ function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category
     strip.position.set(0, boardY, 0.46);
     shelf.add(strip);
 
-    for (const sideZ of sides) {
+    for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
+      const sideZ = sides[sideIndex];
       for (let i = 0; i < productCount; i++) {
-        const item = items[(i + level * 3) % items.length];
+        const itemSlot = (level * sides.length + sideIndex) * productCount + i;
+        const item = items[itemSlot % items.length];
+        const geometryKey = String(Number.isInteger(item.atlasIndex) ? item.atlasIndex : 0);
+        let geometry = productGeometryCache[geometryKey];
+        if (!geometry) {
+          geometry = new THREE.BoxGeometry(0.34, 0.4, 0.3);
+          applyProductAtlasUV(geometry, item);
+          productGeometryCache[geometryKey] = geometry;
+        }
         const product = new THREE.Mesh(
-          new THREE.BoxGeometry(0.34, 0.4, 0.3),
+          geometry,
           getProductMaterials(item)
         );
         product.position.set(-width / 2 + 0.3 + i * 0.5, boardY + 0.23, sideZ);
@@ -195,13 +301,15 @@ function makeShelf(x, z, rotationY = 0, width = 4, doubleSided = false, category
   scene.add(shelf);
 }
 
+makeCheckoutCounter();
+
 // ===== LAYOUT: load products from Django, then build category shelves =====
 fetch('/api/products/')
   .then(response => {
     if (!response.ok) throw new Error('Product request failed: ' + response.status);
     return response.json();
   })
-  .then(async data => {
+  .then(data => {
     productData = data;
 const counters = {};
 productData.forEach(p => {
@@ -209,10 +317,13 @@ productData.forEach(p => {
   p.atlasIndex = counters[p.category]++;
 });
 
-    // Wait for atlas images before cloning per-product textures.
-    // Cloning before TextureLoader finishes leaves each clone image undefined.
+    // Start atlas downloads in parallel, but build shelves immediately.
     const atlasCategories = [...new Set(productData.map(item => item.category))];
-    await Promise.all(atlasCategories.map(loadAtlasTexture));
+    loadingTotal = 2;
+    loadingCompleted = 1;
+    updateMallLoader('Building the 3D shelves…');
+    // Product faces use fallback colours until each atlas arrives.
+    atlasCategories.forEach(loadAtlasTexture);
 
     const categoryContainer = document.getElementById('category-jumps');
     atlasCategories.forEach(category => {
@@ -240,9 +351,14 @@ productData.forEach(p => {
     makeShelf(-5, -1, Math.PI / 2, 7, true, 'Street Food');
     makeShelf(0, -1, Math.PI / 2, 7, true, 'Home Appliances');
     makeShelf(5, -1, Math.PI / 2, 7, true, 'Body Products');
+
+    loadingCompleted = loadingTotal;
+    updateMallLoader('Shelves are ready! Product images will finish loading in the background.');
+    requestAnimationFrame(() => setTimeout(hideMallLoader, 250));
   })
   .catch(error => {
     console.error('The supermarket could not be built:', error);
+    updateMallLoader('The mall could not load. Please refresh the page to try again.');
     showToast('Products could not load. Refresh the page to try again.');
   });
 
@@ -279,6 +395,7 @@ window.addEventListener('pointermove', (e) => {
 
 // ===== 6.7 Keyboard walking =====
 const keys = {};
+const mallBounds = { minX: -11.5, maxX: 11.5, minZ: -6.5, maxZ: 12.5 };
 const movementKeys = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 document.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -301,8 +418,8 @@ function moveCamera() {
   if (keys['a'] || keys['arrowleft'])  { camera.position.x -= rightX * speed;   camera.position.z -= rightZ * speed; }
   if (keys['d'] || keys['arrowright']) { camera.position.x += rightX * speed;   camera.position.z += rightZ * speed; }
 
-  camera.position.x = Math.max(-13, Math.min(13, camera.position.x));
-  camera.position.z = Math.max(-6.8, Math.min(13, camera.position.z));
+  camera.position.x = Math.max(mallBounds.minX, Math.min(mallBounds.maxX, camera.position.x));
+  camera.position.z = Math.max(mallBounds.minZ, Math.min(mallBounds.maxZ, camera.position.z));
   camera.position.y = 1.7;
 }
 

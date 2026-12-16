@@ -112,6 +112,15 @@
 html, body { margin: 0; min-height: 100%; font-family: Arial, sans-serif; color: #0f1e3d; }
 body { overflow: hidden; }
 canvas { position: fixed; inset: 0; display: block; z-index: 0; touch-action: none; }
+#mall-loader { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(15,30,61,.94); color: white; transition: opacity .3s ease, visibility .3s ease; }
+#mall-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.mall-loading-card { width: min(390px,100%); padding: 30px 26px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.25); text-align: center; }
+.loading-store-icon { font-size: 42px; }
+.mall-loading-card h1 { margin: 10px 0 8px; font-size: 24px; }
+.mall-loading-card p { color: #d5e0f5; font-size: 14px; }
+.loading-track { height: 12px; overflow: hidden; margin: 22px 0 8px; border-radius: 999px; background: rgba(255,255,255,.18); }
+#mall-loading-progress { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#1769f5,#27ae60); transition: width .2s ease; }
+#mall-loading-percent { margin: 0; font-weight: bold; }
 .mall-header { min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 250px 10px 20px; }
 .mall-logo { color: white; font-size: 25px; font-weight: 700; text-decoration: none; }
 .mall-logo span { color: #7daaff; }
