@@ -533,15 +533,6 @@ productData.forEach(p => {
     // Product faces use fallback colours until each atlas arrives.
     atlasCategories.forEach(loadAtlasTexture);
 
-    const categoryContainer = document.getElementById('category-jumps');
-    atlasCategories.forEach(category => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = category;
-      button.addEventListener('click', () => jumpToCategory(category));
-      categoryContainer.appendChild(button);
-    });
-
     // FRONT wall (3 large)
     makeShelf(-6.5, -7.4, 0, 6, false, 'Beverages');
     makeShelf(0, -7.4, 0, 6, false, 'Noodles');
@@ -834,17 +825,6 @@ function jumpToCategory(category) {
   yaw = Math.atan2(-(targetX - x), -(targetZ - z));
   pitch = 0;
   showToast('Showing ' + category);
-}
-
-function buildCategoryButtons() {
-  const container = document.getElementById('category-jumps');
-  [...new Set(productData.map(item => item.category))].forEach(category => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = category;
-    button.addEventListener('click', () => jumpToCategory(category));
-    container.appendChild(button);
-  });
 }
 
 function searchProducts(query) {

@@ -20,7 +20,9 @@ class MallFlowTests(TestCase):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'product-search')
-        self.assertContains(response, 'category-jumps')
+        self.assertContains(response, 'header-search')
+        self.assertContains(response, 'mobile-cart-toggle')
+        self.assertNotContains(response, 'category-jumps')
         self.assertContains(response, 'data-authenticated="false"')
 
     def test_atlas_assets_are_available_to_staticfiles(self):
