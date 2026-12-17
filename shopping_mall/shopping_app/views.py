@@ -62,6 +62,32 @@ def login_view(request):
     return render(request, 'login.html', {'form': form})
 
 
+def admin_entry_login(request):
+    """Use the mall's branded sign-in page for both shoppers and staff."""
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            if user.is_staff:
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
+                return redirect('admin:index')
+            return redirect('home')
+    else:
+        form = AuthenticationForm(request)
+
+    return render(request, 'admin_entry_login.html', {
+        'form': form,
+        'next': request.POST.get('next') or request.GET.get('next', ''),
+    })
+
+
 @require_POST
 def logout_view(request):
     logout(request)

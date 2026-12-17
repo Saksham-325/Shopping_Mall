@@ -75,3 +75,31 @@ class MallFlowTests(TestCase):
         })
         self.assertEqual(response.status_code, 302)
         self.assertTrue(get_user_model().objects.filter(username='newshopper').exists())
+
+    def test_admin_url_uses_branded_sign_in_page(self):
+        response = self.client.get('/admin/login/?next=/admin/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Account sign in')
+        self.assertNotContains(response, 'Django administration')
+
+    def test_regular_user_can_sign_in_from_admin_entry_page(self):
+        response = self.client.post('/admin/login/', {
+            'username': 'shopper',
+            'password': 'safe-test-password',
+            'next': '/admin/',
+        })
+        self.assertRedirects(response, '/')
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+        self.assertFalse(response.wsgi_request.user.is_staff)
+
+    def test_staff_user_can_sign_in_from_admin_entry_page(self):
+        staff_user = get_user_model().objects.create_superuser(
+            username='mallstaff', email='mallstaff@example.com', password='safe-test-password'
+        )
+        response = self.client.post('/admin/login/', {
+            'username': staff_user.username,
+            'password': 'safe-test-password',
+            'next': '/admin/',
+        })
+        self.assertRedirects(response, '/admin/')
+        self.assertTrue(response.wsgi_request.user.is_staff)

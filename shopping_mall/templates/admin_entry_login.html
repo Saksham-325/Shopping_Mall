@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Account sign in | Saksham 3D Mall</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="account-page">
+    <header class="account-header">
+        <a class="mall-logo" href="/">🏬 Saksham <span>3D Mall</span></a>
+    </header>
+    <main class="account-card">
+        <h1>Account sign in</h1>
+        <p>Sign in to continue to the mall.</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {{ form.as_p }}
+            <button class="primary-button" type="submit">Sign in</button>
+        </form>
+        <p>Shopping with us? <a href="{% url 'login' %}">Customer sign in</a></p>
+        <a href="/">← Back to the mall</a>
+    </main>
+</body>
+</html>
